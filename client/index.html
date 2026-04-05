@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Products — API Client</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #faf9f6;
+            --ink: #1a1814;
+            --muted: #9a9690;
+            --line: #e8e4dd;
+            --accent: #d4622a;
+            --surface: #fff;
+            --tag: #f0ece5
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'Geist Mono', monospace;
+            min-height: 100vh
+        }
+
+        header {
+            border-bottom: 1px solid var(--line);
+            padding: 1.25rem 2rem;
+            display: flex;
+            align-items: baseline;
+            gap: 1rem
+        }
+
+        .wordmark {
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.5rem;
+            letter-spacing: -.02em
+        }
+
+        .wordmark em {
+            color: var(--accent);
+            font-style: italic
+        }
+
+        .base-url {
+            font-size: .7rem;
+            color: var(--muted);
+            border: 1px solid var(--line);
+            padding: 3px 10px;
+            border-radius: 20px
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--line);
+            padding: 0 2rem
+        }
+
+        .tab {
+            padding: .75rem 1.25rem;
+            font-size: .75rem;
+            font-weight: 500;
+            color: var(--muted);
+            cursor: pointer;
+            border: none;
+            background: none;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            font-family: 'Geist Mono', monospace;
+            transition: color .15s;
+            display: flex;
+            align-items: center;
+            gap: 6px
+        }
+
+        .tab:hover {
+            color: var(--ink)
+        }
+
+        .tab.active {
+            color: var(--ink);
+            border-bottom-color: var(--accent)
+        }
+
+        .method {
+            font-size: .6rem;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-weight: 500
+        }
+
+        .m-get {
+            background: #dcfce7;
+            color: #166534
+        }
+
+        .m-post {
+            background: #dbeafe;
+            color: #1e40af
+        }
+
+        .m-put {
+            background: #fef9c3;
+            color: #854d0e
+        }
+
+        .content {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 2rem
+        }
+
+        .panel {
+            display: none
+        }
+
+        .panel.active {
+            display: block
+        }
+
+        .section-title {
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.6rem;
+            margin-bottom: .25rem;
+            letter-spacing: -.02em
+        }
+
+        .section-desc {
+            font-size: .75rem;
+            color: var(--muted);
+            margin-bottom: 1.5rem
+        }
+
+        .row {
+            display: flex;
+            gap: .75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap
+        }
+
+        input,
+        select,
+        textarea {
+            font-family: 'Geist Mono', monospace;
+            font-size: .8rem;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: .5rem .75rem;
+            color: var(--ink);
+            outline: none;
+            transition: border-color .15s;
+            width: 100%
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--accent)
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 72px
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+            min-width: 160px
+        }
+
+        label {
+            font-size: .68rem;
+            color: var(--muted)
+        }
+
+        .err {
+            font-size: .68rem;
+            color: var(--accent);
+            margin-top: 2px
+        }
+
+        .btn {
+            font-family: 'Geist Mono', monospace;
+            font-size: .75rem;
+            font-weight: 500;
+            padding: .5rem 1.1rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all .15s;
+            white-space: nowrap
+        }
+
+        .btn-p {
+            background: var(--ink);
+            color: #fff
+        }
+
+        .btn-p:hover {
+            background: #333
+        }
+
+        .btn-o {
+            background: none;
+            border: 1px solid var(--line);
+            color: var(--muted)
+        }
+
+        .btn-o:hover {
+            border-color: var(--ink);
+            color: var(--ink)
+        }
+
+        .btn-sm {
+            font-size: .65rem;
+            padding: 3px 9px;
+            border-radius: 4px;
+            background: var(--tag);
+            border: 1px solid var(--line);
+            color: var(--muted);
+            cursor: pointer;
+            font-family: 'Geist Mono', monospace
+        }
+
+        .btn-sm:hover {
+            color: var(--accent);
+            border-color: var(--accent)
+        }
+
+        .stats {
+            display: flex;
+            gap: 1px;
+            margin-bottom: 1.25rem;
+            background: var(--line);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            overflow: hidden
+        }
+
+        .stat {
+            flex: 1;
+            background: var(--surface);
+            padding: .75rem 1rem
+        }
+
+        .stat-label {
+            font-size: .65rem;
+            color: var(--muted);
+            margin-bottom: 2px
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-family: 'Instrument Serif', serif
+        }
+
+        .table-wrap {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--surface)
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .75rem
+        }
+
+        th {
+            background: var(--tag);
+            padding: .6rem .875rem;
+            text-align: left;
+            font-size: .65rem;
+            color: var(--muted);
+            font-weight: 500;
+            border-bottom: 1px solid var(--line)
+        }
+
+        td {
+            padding: .7rem .875rem;
+            border-bottom: 1px solid var(--line);
+            color: var(--ink)
+        }
+
+        tr:last-child td {
+            border-bottom: none
+        }
+
+        tr:hover td {
+            background: var(--bg)
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: .6rem;
+            padding: 2px 7px;
+            border-radius: 20px
+        }
+
+        .bon {
+            background: #dcfce7;
+            color: #166534
+        }
+
+        .boff {
+            background: #fee2e2;
+            color: #991b1b
+        }
+
+        .nc {
+            max-width: 160px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .pager {
+            display: flex;
+            gap: 4px;
+            margin-top: .875rem;
+            align-items: center
+        }
+
+        .pg {
+            font-size: .7rem;
+            font-family: 'Geist Mono', monospace;
+            padding: 4px 10px;
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            background: var(--surface);
+            color: var(--muted);
+            cursor: pointer
+        }
+
+        .pg:hover {
+            border-color: var(--ink);
+            color: var(--ink)
+        }
+
+        .pg.cur {
+            background: var(--ink);
+            color: #fff;
+            border-color: var(--ink)
+        }
+
+        button:disabled {
+            opacity: .35;
+            cursor: not-allowed
+        }
+
+        .res-box {
+            background: var(--ink);
+            color: #86efac;
+            font-family: 'Geist Mono', monospace;
+            font-size: .72rem;
+            line-height: 1.7;
+            padding: 1rem;
+            border-radius: 8px;
+            max-height: 260px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            margin-top: 1rem
+        }
+
+        .res-label {
+            font-size: .65rem;
+            color: var(--muted);
+            margin-top: 1rem;
+            margin-bottom: 4px
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .75rem
+        }
+
+        .span2 {
+            grid-column: 1/-1
+        }
+
+        .empty {
+            text-align: center;
+            padding: 3rem;
+            color: var(--muted);
+            font-size: .78rem
+        }
+
+        .empty span {
+            display: block;
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.5rem;
+            color: var(--line);
+            margin-bottom: .5rem
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            font-size: .75rem;
+            padding: .6rem 1rem;
+            border-radius: 6px;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: all .2s;
+            z-index: 999;
+            font-family: 'Geist Mono', monospace;
+            border: 1px solid
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateY(0)
+        }
+
+        .tok {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #166534
+        }
+
+        .terr {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #991b1b
+        }
+
+        @media(max-width:600px) {
+            .form-grid {
+                grid-template-columns: 1fr
+            }
+
+            .stats {
+                flex-direction: column
+            }
+
+            .content {
+                padding: 1rem
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="wordmark">product<em>api</em></div>
+        <span class="base-url">localhost:8000/api</span>
+    </header>
+    <nav class="tabs">
+        <button class="tab active" onclick="go('list',this)"><span class="method m-get">GET</span> List</button>
+        <button class="tab" onclick="go('create',this)"><span class="method m-post">POST</span> Create</button>
+        <button class="tab" onclick="go('update',this)"><span class="method m-put">PUT</span> Update</button>
+    </nav>
+    <div class="content">
+
+        <!-- GET -->
+        <div id="panel-list" class="panel active">
+            <div class="section-title">Products</div>
+            <div class="section-desc">/api/products · paginated · searchable</div>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">total</div>
+                    <div class="stat-value" id="s-total">—</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">page</div>
+                    <div class="stat-value" id="s-page">—</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">last page</div>
+                    <div class="stat-value" id="s-last">—</div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="field" style="flex:2"><label>search</label><input id="q-s" placeholder="nama produk..." />
+                </div>
+                <div class="field"><label>category</label>
+                    <select id="q-c">
+                        <option value="">semua</option>
+                        <option>electronics</option>
+                        <option>fashion</option>
+                        <option>food</option>
+                        <option>books</option>
+                        <option>sports</option>
+                        <option>furniture</option>
+                    </select>
+                </div>
+                <div style="display:flex;align-items:flex-end"><button class="btn btn-p"
+                        onclick="load(1)">Fetch</button></div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>id</th>
+                            <th>nama</th>
+                            <th>kategori</th>
+                            <th>harga</th>
+                            <th>stok</th>
+                            <th>status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody">
+                        <tr>
+                            <td colspan="7" class="empty"><span>○</span>Klik Fetch untuk memuat data</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pager" id="pager"></div>
+        </div>
+
+        <!-- POST -->
+        <div id="panel-create" class="panel">
+            <div class="section-title">Create Product</div>
+            <div class="section-desc">POST /api/products · validasi server-side</div>
+            <div class="form-grid">
+                <div class="field"><label>nama *</label><input id="c-name" placeholder="min. 3 karakter" />
+                    <div class="err" id="e-c-name"></div>
+                </div>
+                <div class="field"><label>kategori *</label>
+                    <select id="c-cat">
+                        <option value="">-- pilih --</option>
+                        <option>electronics</option>
+                        <option>fashion</option>
+                        <option>food</option>
+                        <option>books</option>
+                        <option>sports</option>
+                        <option>furniture</option>
+                    </select>
+                    <div class="err" id="e-c-cat"></div>
+                </div>
+                <div class="field"><label>harga (Rp) *</label><input type="number" id="c-price" placeholder="0"
+                        min="0" />
+                    <div class="err" id="e-c-price"></div>
+                </div>
+                <div class="field"><label>stok *</label><input type="number" id="c-stock" placeholder="0" min="0" />
+                    <div class="err" id="e-c-stock"></div>
+                </div>
+                <div class="field span2"><label>deskripsi</label><textarea id="c-desc"
+                        placeholder="opsional..."></textarea></div>
+                <div class="field"><label>status</label><select id="c-active">
+                        <option value="1">Aktif</option>
+                        <option value="0">Tidak Aktif</option>
+                    </select></div>
+            </div>
+            <div class="row" style="margin-top:1rem">
+                <button class="btn btn-p" onclick="doCreate()">Create</button>
+                <button class="btn btn-o" onclick="clearC()">Reset</button>
+            </div>
+            <div class="res-label">response</div>
+            <div class="res-box" id="r-create">—</div>
+        </div>
+
+        <!-- PUT -->
+        <div id="panel-update" class="panel">
+            <div class="section-title">Update Product</div>
+            <div class="section-desc">PUT /api/products/{id} · prefill by ID</div>
+            <div class="row" style="align-items:flex-end">
+                <div class="field" style="max-width:140px"><label>product id</label><input type="number" id="u-id"
+                        placeholder="1" /></div>
+                <button class="btn btn-o" onclick="fetchById()">Load</button>
+            </div>
+            <div id="u-form" style="display:none">
+                <div class="form-grid">
+                    <div class="field"><label>nama</label><input id="u-name" />
+                        <div class="err" id="e-u-name"></div>
+                    </div>
+                    <div class="field"><label>kategori</label>
+                        <select id="u-cat">
+                            <option value="">-- pilih --</option>
+                            <option>electronics</option>
+                            <option>fashion</option>
+                            <option>food</option>
+                            <option>books</option>
+                            <option>sports</option>
+                            <option>furniture</option>
+                        </select>
+                        <div class="err" id="e-u-cat"></div>
+                    </div>
+                    <div class="field"><label>harga (Rp)</label><input type="number" id="u-price" min="0" />
+                        <div class="err" id="e-u-price"></div>
+                    </div>
+                    <div class="field"><label>stok</label><input type="number" id="u-stock" min="0" />
+                        <div class="err" id="e-u-stock"></div>
+                    </div>
+                    <div class="field span2"><label>deskripsi</label><textarea id="u-desc"></textarea></div>
+                    <div class="field"><label>status</label><select id="u-active">
+                            <option value="1">Aktif</option>
+                            <option value="0">Tidak Aktif</option>
+                        </select></div>
+                </div>
+                <div class="row" style="margin-top:1rem"><button class="btn btn-p" onclick="doUpdate()">Save
+                        Changes</button></div>
+            </div>
+            <div class="res-label">response</div>
+            <div class="res-box" id="r-update">—</div>
+        </div>
+
+    </div>
+    <div id="toast"></div>
+    <script>
+        const API = 'http://localhost:8000/api';
+        axios.defaults.headers.common['Accept'] = 'application/json';
+
+        function go(name, el) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('panel-' + name).classList.add('active');
+            el.classList.add('active');
+        }
+        function toast(msg, type = 'tok') {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.className = 'show ' + type;
+            setTimeout(() => t.className = '', 2800);
+        }
+        function clearErr(p) { document.querySelectorAll(`[id^="e-${p}"]`).forEach(e => e.textContent = '') }
+        function showErr(p, errs) {
+            clearErr(p);
+            const map = { name: 'name', category: 'cat', price: 'price', stock: 'stock' };
+            for (const [k, msgs] of Object.entries(errs)) {
+                const el = document.getElementById(`e-${p}-${map[k] || k}`);
+                if (el) el.textContent = msgs[0];
+            }
+        }
+
+        async function load(page = 1) {
+            const search = document.getElementById('q-s').value;
+            const cat = document.getElementById('q-c').value;
+            try {
+                const { data } = await axios.get(`${API}/products`, { params: { page, per_page: 10, search: search || undefined, category: cat || undefined } });
+                const { data: rows, meta } = data;
+                document.getElementById('s-total').textContent = meta.total;
+                document.getElementById('s-page').textContent = meta.current_page;
+                document.getElementById('s-last').textContent = meta.last_page;
+                const tbody = document.getElementById('tbody');
+                tbody.innerHTML = rows.length ? rows.map(p => `
+        <tr>
+          <td style="color:var(--muted)">#${p.id}</td>
+          <td class="nc" title="${p.name}">${p.name}</td>
+          <td>${p.category}</td>
+          <td>${p.price_formatted}</td>
+          <td>${p.stock}</td>
+          <td><span class="badge ${p.is_active ? 'bon' : 'boff'}">${p.is_active ? 'aktif' : 'nonaktif'}</span></td>
+          <td><button class="btn-sm" onclick="quickEdit(${p.id})">edit</button></td>
+        </tr>`).join('') : `<tr><td colspan="7" class="empty"><span>○</span>Tidak ada data</td></tr>`;
+                const pg = document.getElementById('pager');
+                let h = `<button class="pg" onclick="load(${meta.current_page - 1})" ${meta.current_page <= 1 ? 'disabled' : ''}>←</button>`;
+                for (let i = 1; i <= meta.last_page; i++)h += `<button class="pg ${i === meta.current_page ? 'cur' : ''}" onclick="load(${i})">${i}</button>`;
+                h += `<button class="pg" onclick="load(${meta.current_page + 1})" ${meta.current_page >= meta.last_page ? 'disabled' : ''}>→</button>`;
+                pg.innerHTML = h;
+                toast(`${rows.length} produk dimuat`);
+            } catch (e) { toast('Gagal memuat data', 'terr'); }
+        }
+
+        async function doCreate() {
+            clearErr('c');
+            const payload = { name: document.getElementById('c-name').value, description: document.getElementById('c-desc').value, price: +document.getElementById('c-price').value, stock: +document.getElementById('c-stock').value, category: document.getElementById('c-cat').value, is_active: document.getElementById('c-active').value === '1' };
+            try {
+                const { data } = await axios.post(`${API}/products`, payload);
+                document.getElementById('r-create').textContent = JSON.stringify(data, null, 2);
+                toast('Produk berhasil dibuat!'); clearC();
+            } catch (e) {
+                const res = e.response?.data;
+                document.getElementById('r-create').textContent = JSON.stringify(res, null, 2);
+                if (e.response?.status === 422) { showErr('c', res.errors); toast('Validasi gagal', 'terr'); }
+                else toast('Error', 'terr');
+            }
+        }
+        function clearC() {
+            ['c-name', 'c-desc', 'c-price', 'c-stock'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('c-cat').value = ''; document.getElementById('c-active').value = '1'; clearErr('c');
+        }
+
+        async function fetchById() {
+            const id = document.getElementById('u-id').value;
+            if (!id) { toast('Masukkan ID', 'terr'); return; }
+            try {
+                const { data } = await axios.get(`${API}/products/${id}`);
+                const p = data.data;
+                document.getElementById('u-name').value = p.name;
+                document.getElementById('u-desc').value = p.description || '';
+                document.getElementById('u-price').value = p.price;
+                document.getElementById('u-stock').value = p.stock;
+                document.getElementById('u-cat').value = p.category;
+                document.getElementById('u-active').value = p.is_active ? '1' : '0';
+                document.getElementById('u-form').style.display = 'block';
+                document.getElementById('r-update').textContent = JSON.stringify(data, null, 2);
+                toast(`Produk #${id} dimuat`);
+            } catch (e) {
+                toast(e.response?.status === 404 ? 'Produk tidak ditemukan' : 'Error', 'terr');
+                document.getElementById('u-form').style.display = 'none';
+            }
+        }
+
+        async function doUpdate() {
+            clearErr('u');
+            const id = document.getElementById('u-id').value;
+            const payload = { name: document.getElementById('u-name').value, description: document.getElementById('u-desc').value, price: +document.getElementById('u-price').value, stock: +document.getElementById('u-stock').value, category: document.getElementById('u-cat').value, is_active: document.getElementById('u-active').value === '1' };
+            try {
+                const { data } = await axios.put(`${API}/products/${id}`, payload);
+                document.getElementById('r-update').textContent = JSON.stringify(data, null, 2);
+                toast(`Produk #${id} diupdate!`);
+            } catch (e) {
+                const res = e.response?.data;
+                document.getElementById('r-update').textContent = JSON.stringify(res, null, 2);
+                if (e.response?.status === 422) { showErr('u', res.errors); toast('Validasi gagal', 'terr'); }
+                else toast('Error', 'terr');
+            }
+        }
+
+        function quickEdit(id) {
+            document.getElementById('u-id').value = id;
+            document.querySelectorAll('.tab')[2].click();
+            fetchById();
+        }
+
+        load(1);
+    </script>
+</body>
+
+</html>
